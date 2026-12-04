@@ -7,8 +7,7 @@ import java.sql.SQLException;
 
 public class AutenticacaoModel {
 
-    // Autentica se o usuário e senha existem no MySQL
-    public boolean autenticar(String login, String senha) {
+    public String autenticar(String login, String senha) {
         String sql = "SELECT * FROM autenticacao WHERE login = ? AND senha = ?";
         try (Connection conn = ConexaoBanco.getConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -17,16 +16,18 @@ public class AutenticacaoModel {
             stmt.setString(2, senha.trim());
             
             try (ResultSet rs = stmt.executeQuery()) {
-                return rs.next(); // Retorna true se encontrou o usuário
+                if (rs.next()) {
+                    return "OK";
+                } else {
+                    return "Login ou senha incorretos!";
+                }
             }
-        } catch (SQLException e) {
-            System.err.println("Erro ao autenticar: " + e.getMessage());
-            return false;
+        } catch (Exception e) {
+            return "Erro no banco: " + e.getMessage();
         }
     }
 
-    // Cadastra um novo login e senha no banco
-    public boolean cadastrarNovoUsuario(String login, String senha) {
+    public String cadastrarNovoUsuario(String login, String senha) {
         String sql = "INSERT INTO autenticacao (login, senha) VALUES (?, ?)";
         try (Connection conn = ConexaoBanco.getConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -34,10 +35,14 @@ public class AutenticacaoModel {
             stmt.setString(1, login.trim());
             stmt.setString(2, senha.trim());
             stmt.executeUpdate();
-            return true;
+            return "OK";
         } catch (SQLException e) {
-            System.err.println("Erro ao cadastrar usuário de acesso: " + e.getMessage());
-            return false;
+            if (e.getErrorCode() == 1062) {
+                return "Erro: Login já existe!";
+            }
+            return "Erro SQL: " + e.getMessage();
+        } catch (Exception e) {
+            return "Erro de conexão: " + e.getMessage();
         }
     }
 }
