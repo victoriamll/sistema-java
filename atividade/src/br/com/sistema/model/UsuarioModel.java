@@ -9,57 +9,33 @@ import java.util.List;
 
 public class UsuarioModel {
 
-    // Grava um novo usuário diretamente na tabela do MySQL
     public void adicionarUsuario(String nome) {
-        String sql = "INSERT INTO usuarios (nome) VALUES (?)";
-
+        String sql = "INSERT INTO autenticacao (login, senha) VALUES (?, '123')";
         try (Connection conn = ConexaoBanco.getConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
             stmt.setString(1, nome.trim());
             stmt.executeUpdate();
-
         } catch (SQLException e) {
-            System.err.println("Erro ao inserir no MySQL: " + e.getMessage());
+            System.err.println("Erro ao salvar usuário: " + e.getMessage());
         }
     }
 
-    // Busca todos os registros salvos no banco de dados
     public List<String> getUsuarios() {
         List<String> lista = new ArrayList<>();
-        String sql = "SELECT nome FROM usuarios ORDER BY id ASC";
-
+        String sql = "SELECT login FROM autenticacao ORDER BY id ASC";
         try (Connection conn = ConexaoBanco.getConexao();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-
             while (rs.next()) {
-                lista.add(rs.getString("nome"));
+                lista.add(rs.getString("login"));
             }
-
         } catch (SQLException e) {
-            System.err.println("Erro ao buscar no MySQL: " + e.getMessage());
+            System.err.println("Erro ao listar usuários: " + e.getMessage());
         }
-
         return lista;
     }
 
-    // Retorna a quantidade total de registros na tabela
     public int getTotalUsuarios() {
-        String sql = "SELECT COUNT(*) FROM usuarios";
-
-        try (Connection conn = ConexaoBanco.getConexao();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-
-        } catch (SQLException e) {
-            System.err.println("Erro ao contar registros: " + e.getMessage());
-        }
-
-        return 0;
+        return getUsuarios().size();
     }
 }
